@@ -1,0 +1,50 @@
+{
+  "claim_id": "CLM-3009",
+  "decision": "escalate",
+  "approved_amount_usd": 0.0,
+  "policy_refs": [
+    "EX-204"
+  ],
+  "flags": [
+    "late_submission"
+  ],
+  "reply_to_employee": "Hi Daniel,\n\nThanks for your claim for airport parking in Denver ($96.00). It was submitted 102 days after the expense date, and claims must be submitted within 60 days. Because of that, I can't recommend it as a standard claim. Instead, the claim will go to the finance controller, who is the only person who can decide whether an exception applies. A finance reviewer will make the final decision. You don't need to send anything further for now; if the controller needs more, we'll let you know.\n\nFinance Operations",
+  "escalate_to": "finance-controller",
+  "escalation_reason": "Submitted 102 days after the expense date (limit 60); only the finance controller can grant an exception.",
+  "employee": "Daniel Okafor",
+  "claimed": "USD 96.00",
+  "claimed_usd": 96.0,
+  "checks": [
+    {
+      "step": 1,
+      "check": "prohibited item (EX-205)",
+      "outcome": "passed",
+      "detail": "No prohibited item."
+    },
+    {
+      "step": 2,
+      "check": "duplicate (EX-205)",
+      "outcome": "passed",
+      "detail": "Compared with 1 earlier claim(s) by this employee."
+    },
+    {
+      "step": 3,
+      "check": "late filing (EX-204)",
+      "outcome": "settles",
+      "detail": "Expense 2025-11-20, submitted 2026-03-02: 102 days, over the 60-day limit."
+    }
+  ],
+  "line_items": [
+    {
+      "kind": "parking",
+      "amount": 96.0,
+      "days": 4,
+      "description": "airport parking 4 days",
+      "currency": "USD"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "saved_at": "2026-12-08T03:36:39Z",
+  "revision": 2,
+  "status": "awaiting_reviewer"
+}

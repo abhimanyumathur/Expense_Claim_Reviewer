@@ -1,0 +1,43 @@
+{
+  "claim_id": "CLM-3007",
+  "decision": "reject",
+  "approved_amount_usd": 0.0,
+  "policy_refs": [
+    "EX-205"
+  ],
+  "flags": [
+    "duplicate"
+  ],
+  "reply_to_employee": "Hi Ravi,\n\nThank you for your claim for the IRCTC train ticket from Pune to Mumbai. We can't recommend it for reimbursement because it repeats your earlier claim C-9004 for the same vendor, date and amount, which is already on record. Nothing further is needed from you. If you believe this is a separate journey, please reply with the details and a receipt, and a finance reviewer will take another look. The final decision rests with the finance reviewer.\n\nFinance Operations",
+  "escalate_to": "none",
+  "escalation_reason": "",
+  "employee": "Ravi Iyer",
+  "claimed": "INR 1450.00",
+  "claimed_usd": 17.4,
+  "checks": [
+    {
+      "step": 1,
+      "check": "prohibited item (EX-205)",
+      "outcome": "passed",
+      "detail": "No prohibited item."
+    },
+    {
+      "step": 2,
+      "check": "duplicate (EX-205)",
+      "outcome": "settles",
+      "detail": "Same employee, vendor, date and amount (INR 1450.00) as earlier claim C-9004 (status approved). Compared in the claim's own currency."
+    }
+  ],
+  "line_items": [
+    {
+      "kind": "ground_transport",
+      "amount": 1450.0,
+      "currency": "INR",
+      "description": "train Pune to Mumbai"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "saved_at": "2026-12-08T03:34:43Z",
+  "revision": 1,
+  "status": "awaiting_reviewer"
+}

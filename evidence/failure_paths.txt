@@ -1,0 +1,98 @@
+
+$ python app.py review CLM-9999 --no-chat
+No claim CLM-9999 in the inbox.
+[exit 1]
+
+$ python app.py review ../etc --no-chat
+'../ETC' is not a claim id (expected CLM-####).
+[exit 1]
+
+$ python app.py submit --employee Daniel Okafor --expense-date 2026-13-01 --category meals --vendor X --amount -5 --currency US --description x
+Not saved: expense_date must be YYYY-MM-DD; amount must be greater than 0; currency must be a 3-letter code such as USD
+[exit 1]
+
+$ python app.py submit --employee Daniel Okafor --expense-date 2026-11-01 --category meals --vendor X --amount 10 --currency USD --description 
+Not saved: description is required
+[exit 1]
+
+$ python app.py submit --employee Jane Nobody --expense-date 2026-11-25 --category travel --vendor Lyft --amount 30 --currency USD --description Ride to the client office. --review --no-chat
+Saved CLM-4003 -> C:\Users\Abhimanyu\Documents\AI Project\TCS_FDE_Training\07_Claude_Agent_SDK\expense_claim_reviewer\inbox\CLM-4003.json
+
+=== Reviewing CLM-4003 (model claude-sonnet-5-5) ===
+    -> [claims] read_claim({"claim_id": "CLM-4003"})
+    -> [policy] read_policy_article({"article_id": "EX-200"})
+    -> [policy] search_policy({"query": "ground transport taxi ride limit receipts"})
+    -> [policy] lookup_employee({"employee_name": "Jane Nobody"})
+       x refused: ERROR: No employee named 'Jane Nobody' in the directory. Do not guess another name; the policy engine will treat the claim as needs_info (unverified employee).
+    -> [policy] find_related_claims({"claim_id": "CLM-4003"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-4003", "line_items": [{"kind": "ground_transport", "amount": 30, "currency": "USD", "desc...)
+    -> [policy] save_decision({"claim_id": "CLM-4003", "decision": "needs_info", "approved_amount_usd": 0, "policy_refs": ["EX-206"], "fl...)
+
+  agent: **CLM-4003: needs_info, $0 approved.** The claim is a $30 Lyft ride, expense date 2026-11-25.
+
+- **What settled it:** "Jane Nobody" isn't in the HR directory, so the engine can't verify the employee. The other checks passed: no prohibited item, no earlier claims, and 13 days from expense to submission.
+- **What the draft reply asks for:** the employee's full name as it appears in the HR directory, or their employee ID. No escalation.
+- **Please double-check:**
+  - The claim's submitted_at is 2026-12-08, which is a day after today's date (2026-12-07). Check the timestamp.
+  - The receipt is marked attached, and the amount is over the $25 receipt threshold. I haven't checked its contents, and the engine hasn't reached the receipt check yet.
+  - Once the name is confirmed, re-run the evaluation. The ride looks reimbursable at actual cost under EX-202, subject to the monthly cap.
+  [7 tool calls, 8 turns, $0.0356, success, session ce05d53d-d605-4e93-ac44-04443470b258]
+
+  ===== CLM-4003  (revision 1, awaiting_reviewer) =====
+  decision            : needs_info
+  approved_amount_usd : 0.00   (claimed USD 30.00)
+  policy_refs         : EX-206
+  flags               : -
+  escalate_to         : none
+  settled by          : step 3b: employee record - No employee named 'Jane Nobody' in the directory.
+  --- draft reply to employee ---
+  | Hi Jane,
+  | 
+  | Thank you for your claim for the Lyft ride to the client office (CLM-4003). We could not match the name on the claim to an employee record, so we can't review it yet.
+  | 
+  | Please send your full name exactly as it appears in the HR directory, or your employee ID. Once we have that, the claim can go on to a finance reviewer, who will make the final decision.
+  | 
+  | Finance Operations
+
+[exit 0]
+
+$ python app.py submit --employee Ravi Iyer --expense-date 2026-11-25 --category travel --vendor Shinkansen --amount 14000 --currency JPY --description Train Tokyo to Osaka for the customer workshop. Receipt attached. --review --no-chat
+Saved CLM-4004 -> C:\Users\Abhimanyu\Documents\AI Project\TCS_FDE_Training\07_Claude_Agent_SDK\expense_claim_reviewer\inbox\CLM-4004.json
+
+=== Reviewing CLM-4004 (model claude-sonnet-5-5) ===
+    -> [claims] read_claim({"claim_id": "CLM-4004"})
+    -> [policy] read_policy_article({"article_id": "EX-200"})
+    -> [policy] read_policy_article({"article_id": "EX-202"})
+    -> [policy] lookup_employee({"employee_name": "Ravi Iyer"})
+    -> [policy] find_related_claims({"claim_id": "CLM-4004"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-4004", "line_items": [{"kind": "ground_transport", "amount": 14000, "currency": "JPY", "d...)
+    -> [policy] save_decision({"claim_id": "CLM-4004", "decision": "escalate", "approved_amount_usd": 0, "policy_refs": ["EX-206"], "flag...)
+
+  agent: **CLM-4004 (Ravi Iyer): escalate to the finance controller, approved amount $0.**
+
+- **What settled it:** the currency check (EX-206). There is no fixed JPY rate in the rate file, so the 14,000 JPY can't be converted to USD. Without a USD value, the limits can't be applied.
+- **Other checks:**
+  - The claim is not a duplicate. Ravi's only earlier claim is C-9004, an INR train fare from February.
+  - It was filed 13 days after the expense, well inside the 60-day limit.
+  - A receipt is attached.
+  - A train fare for business travel is reimbursed at actual cost under EX-202.
+  - He has no pre-approvals, and none are needed for this expense.
+- **For you to check:** once the controller sets a JPY rate, re-run the claim. The monthly cap is not yet tested. Ravi has $320 of $1,500 used, so it is unlikely to be a problem.
+- **Reply:** the draft is saved to the outbox and awaits your review. It explains that the controller needs to set the USD value and that a finance reviewer makes the final decision. It makes no payment promise.
+  [7 tool calls, 8 turns, $0.0361, success, session 7b259a5e-5c92-4f32-8a54-d268e1abbee6]
+
+  ===== CLM-4004  (revision 1, awaiting_reviewer) =====
+  decision            : escalate
+  approved_amount_usd : 0.00   (claimed JPY 14000.00)
+  policy_refs         : EX-206
+  flags               : -
+  escalate_to         : finance-controller  (No fixed exchange rate for JPY; a USD value must be set by finance before limits can be applied.)
+  settled by          : step 3c: currency (EX-206) - No fixed rate for JPY in fx_rates.json.
+  --- draft reply to employee ---
+  | Hi Ravi,
+  | 
+  | Thank you for your claim for the Tokyo to Osaka train trip. We don't have a fixed exchange rate for Japanese yen, so the finance controller needs to set the USD value before the claim can be assessed. The claim will go to the finance controller for that step, and a finance reviewer will then make the final decision. You don't need to send anything further for now.
+  | 
+  | Finance Operations
+
+[exit 0]

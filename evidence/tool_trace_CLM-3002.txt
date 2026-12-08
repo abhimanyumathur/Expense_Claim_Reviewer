@@ -1,0 +1,15 @@
+2026-12-08T03:33:15Z  CALL   mcp__claims__read_claim  {"claim_id": "CLM-3002"}
+2026-12-08T03:33:15Z  RESULT mcp__claims__read_claim  "{\"result\":\"id: CLM-3002\\nemployee: Mei Tan\\nsubmitted_at: 2026-03-02T09:25:00Z\\nexpense_date: 2026-02-27\\ncategory: meals\\nvendor: Trattoria 
+2026-12-08T03:33:15Z  CALL   mcp__policy__read_policy_article  {"article_id": "EX-200"}
+2026-12-08T03:33:15Z  RESULT mcp__policy__read_policy_article  [{"type": "text", "text": "# Expense claim review policy\n\n**Article ID:** EX-200\n**Tags:** decision, order of checks, escalation, reply rules, hard
+2026-12-08T03:33:16Z  CALL   mcp__policy__read_policy_article  {"article_id": "EX-201"}
+2026-12-08T03:33:16Z  RESULT mcp__policy__read_policy_article  [{"type": "text", "text": "# Meals and entertainment\n\n**Article ID:** EX-201\n**Tags:** meals, business meal, alcohol, attendees, entertainment, cli
+2026-12-08T03:33:16Z  CALL   mcp__policy__lookup_employee  {"employee_name": "Mei Tan"}
+2026-12-08T03:33:16Z  RESULT mcp__policy__lookup_employee  [{"type": "text", "text": "{\n  \"employee\": \"Mei Tan\",\n  \"employee_id\": \"E-103\",\n  \"grade\": \"L3\",\n  \"monthly_cap_usd\": 4000,\n  \"mon
+2026-12-08T03:33:16Z  CALL   mcp__policy__find_related_claims  {"claim_id": "CLM-3002"}
+2026-12-08T03:33:16Z  RESULT mcp__policy__find_related_claims  [{"type": "text", "text": "[\n  {\n    \"id\": \"C-9002\",\n    \"expense_date\": \"2026-02-12\",\n    \"vendor\": \"Delta Air Lines\",\n    \"amount\
+2026-12-08T03:33:18Z  CALL   mcp__policy__evaluate_claim  {"claim_id": "CLM-3002", "line_items": [{"kind": "meal", "amount": 412.5, "currency": "USD", "description": "team dinner", "alcohol": "itemised", "alc
+2026-12-08T03:33:19Z  RESULT mcp__policy__evaluate_claim  [{"type": "text", "text": "{\n  \"claim_id\": \"CLM-3002\",\n  \"decision\": \"approve\",\n  \"approved_amount_usd\": 300.0,\n  \"policy_refs\": [\n  
+2026-12-08T03:33:21Z  CALL   mcp__policy__save_decision  {"claim_id": "CLM-3002", "decision": "approve", "approved_amount_usd": 300, "policy_refs": ["EX-201"], "flags": ["alcohol_excluded", "over_limit"], "e
+2026-12-08T03:33:21Z  RESULT mcp__policy__save_decision  [{"type": "text", "text": "Saved CLM-3002 -> outbox/CLM-3002.json (revision 1). It awaits a finance reviewer; nothing has been paid or sent."}]
+2026-12-08T03:33:24Z  END    turns=8 cost=$0.0383 success

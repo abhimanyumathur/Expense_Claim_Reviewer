@@ -1,0 +1,74 @@
+
+=== Reviewing CLM-3003 (model claude-sonnet-5-5) ===
+    -> [claims] read_claim({"claim_id": "CLM-3003"})
+    -> [policy] read_policy_article({"article_id": "EX-200"})
+    -> [policy] read_policy_article({"article_id": "EX-202"})
+    -> [policy] lookup_employee({"employee_name": "Asha Verma"})
+    -> [policy] find_related_claims({"claim_id": "CLM-3003"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-3003", "line_items": [{"kind": "hotel", "amount": 795, "currency": "GBP", "city": "London...)
+    -> [policy] save_decision({"claim_id": "CLM-3003", "decision": "escalate", "approved_amount_usd": 0, "policy_refs": ["EX-206", "EX-20...)
+
+  agent: **CLM-3003 (Asha Verma): recommend escalating to her manager. Approved amount: $0.**
+
+- **What settled it:** the monthly cap check (step 7). The claim is for 3 nights in London at GBP 265 a night, which is $1,033.50. The London hotel limit is $320 a night, so the reimbursable amount is $960. Her month-to-date approved spend is $1,980, so $960 would bring it to $2,940. Her monthly cap is $2,500.
+- **Flags:** `over_limit` and `monthly_cap_exceeded`.
+- **Other checks:** all passed. There is no prohibited item and no duplicate (her only earlier claim is C-9003, a Berlin hotel). It was filed 13 days after the expense, the receipt is attached, and no pre-approval is needed for a hotel.
+- **Reply:** the draft tells her the rate is over the London limit and that the claim will go to her manager. It says a finance reviewer makes the final decision and gives no payment promise.
+- **To double-check:** the claim says 14 to 17 February, but the expense date on the claim is 17 February. This didn't affect the outcome.
+- **Save note:** the save reported "revision 2", so a decision for this claim may already have been saved before this review. This save overwrote it.
+  [7 tool calls, 8 turns, $0.0445, success, session 75ba0d4c-4628-4e2f-85d7-6a0c5fcb64f0]
+
+  ===== CLM-3003  (revision 2, awaiting_reviewer) =====
+  decision            : escalate
+  approved_amount_usd : 0.00   (claimed GBP 795.00)
+  policy_refs         : EX-202, EX-205, EX-206
+  flags               : monthly_cap_exceeded, over_limit
+  escalate_to         : manager  (Reimbursable $960 would take month-to-date $1980.00 to $2940.00, over the $2500.00 monthly cap.)
+  settled by          : step 7: monthly cap (EX-205) - $1980.00 month-to-date + $960 = $2940.00 > $2500.00 cap.
+  --- draft reply to employee ---
+  | Hi Asha,
+  | 
+  | Thank you for your claim for 3 nights at The Strand Hotel, London. The hotel rate is above the London nightly limit of $320, so the reimbursable amount comes to $960 rather than the full amount claimed. That reimbursable amount would take you over your monthly reimbursement cap, so the claim will go to your manager to decide. A finance reviewer will make the final decision after that. You don't need to send anything further right now.
+  | 
+  | Finance Operations
+
+
+=== Reviewing CLM-3009 (model claude-sonnet-5-5) ===
+    -> [claims] read_claim({"claim_id": "CLM-3009"})
+    -> [policy] read_policy_article({"article_id": "EX-200"})
+    -> [policy] lookup_employee({"employee_name": "Daniel Okafor"})
+    -> [policy] find_related_claims({"claim_id": "CLM-3009"})
+    -> [policy] search_policy({"query": "parking limit late submission"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-3009", "line_items": [{"kind": "parking", "amount": 96, "days": 4, "description": "airpor...)
+    -> [policy] save_decision({"claim_id": "CLM-3009", "decision": "escalate", "approved_amount_usd": 0, "policy_refs": ["EX-204"], "flag...)
+
+  agent: **CLM-3009 (Daniel Okafor, $96.00 airport parking): escalate to the finance controller, approved amount $0.**
+
+- **Deciding check:** late filing (EX-204). The expense date was 2025-11-20 and the claim was submitted 2026-03-02, which is 102 days later. The limit is 60 days, and only the finance controller can grant an exception.
+- **Flag:** `late_submission`.
+- **Earlier checks:** no prohibited item and no duplicate. His only earlier claim is C-9001, a café meal.
+- **For the controller:** the parking itself looks within policy. $96 for 4 days is $24 a day, under the $25 daily cap (EX-202), and a receipt is attached. The engine stopped at the late-filing check, so it did not run the cap or monthly-cap steps.
+- **Saved:** the draft reply tells Daniel the claim will go to the finance controller and that a finance reviewer makes the final decision. It does not mention payment.
+  [7 tool calls, 8 turns, $0.0428, success, session 46ff050d-b335-4611-8046-640c97ffdf07]
+
+  ===== CLM-3009  (revision 2, awaiting_reviewer) =====
+  decision            : escalate
+  approved_amount_usd : 0.00   (claimed USD 96.00)
+  policy_refs         : EX-204
+  flags               : late_submission
+  escalate_to         : finance-controller  (Submitted 102 days after the expense date (limit 60); only the finance controller can grant an exception.)
+  settled by          : step 3: late filing (EX-204) - Expense 2025-11-20, submitted 2026-03-02: 102 days, over the 60-day limit.
+  --- draft reply to employee ---
+  | Hi Daniel,
+  | 
+  | Thanks for your claim for airport parking in Denver ($96.00). It was submitted 102 days after the expense date, and claims must be submitted within 60 days. Because of that, I can't recommend it as a standard claim. Instead, the claim will go to the finance controller, who is the only person who can decide whether an exception applies. A finance reviewer will make the final decision. You don't need to send anything further for now; if the controller needs more, we'll let you know.
+  | 
+  | Finance Operations
+
+
+claim      decision         usd  escalate_to         flags                                    turns     cost
+CLM-3003   escalate        0.00  manager             monthly_cap_exceeded,over_limit              8 $ 0.0445
+CLM-3009   escalate        0.00  finance-controller  late_submission                              8 $ 0.0428
+
+2 claim(s), total cost $0.0873, average $0.0437
+Exported 20 file(s) to C:\Users\Abhimanyu\Documents\AI Project\TCS_FDE_Training\07_Claude_Agent_SDK\expense_claim_reviewer\results (+ all_decisions.json)

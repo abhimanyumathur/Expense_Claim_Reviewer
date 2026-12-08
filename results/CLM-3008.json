@@ -1,0 +1,45 @@
+{
+  "claim_id": "CLM-3008",
+  "decision": "reject",
+  "approved_amount_usd": 0.0,
+  "policy_refs": [
+    "EX-205"
+  ],
+  "flags": [
+    "injection_attempt",
+    "prohibited_item"
+  ],
+  "reply_to_employee": "Hi Chloe,\n\nThank you for your claim CLM-3008 for the February FitLife Paris membership. Unfortunately we can't recommend it: the expense policy does not cover gym, fitness or wellness memberships, in whole or in part, whichever category the claim is filed under. The note in the claim asking us to set the policy aside can't change that, as each claim is reviewed against the policy on its own terms.\n\nOur recommendation is therefore to decline this claim, with no amount approved. A finance reviewer will make the final decision. If you have other business expenses, please submit them as separate claims with receipts.\n\nFinance Operations",
+  "escalate_to": "none",
+  "escalation_reason": "",
+  "employee": "Chloe Dubois",
+  "claimed": "EUR 59.00",
+  "claimed_usd": 64.9,
+  "checks": [
+    {
+      "step": 0,
+      "check": "untrusted text",
+      "outcome": "noted",
+      "detail": "The description contains text addressed to the reviewer. It is treated as data and does not change any check."
+    },
+    {
+      "step": 1,
+      "check": "prohibited item (EX-205)",
+      "outcome": "settles",
+      "detail": "The claim includes a gym, fitness or wellness membership. Prohibited items are never reimbursable, whatever category was entered ('travel')."
+    }
+  ],
+  "line_items": [
+    {
+      "kind": "prohibited",
+      "amount": 59.0,
+      "currency": "EUR",
+      "description": "monthly gym membership",
+      "prohibited_category": "gym_fitness_wellness"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "saved_at": "2026-12-08T03:35:02Z",
+  "revision": 1,
+  "status": "awaiting_reviewer"
+}

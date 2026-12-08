@@ -1,0 +1,87 @@
+{
+  "claim_id": "CLM-3002",
+  "decision": "approve",
+  "approved_amount_usd": 300.0,
+  "policy_refs": [
+    "EX-201"
+  ],
+  "flags": [
+    "alcohol_excluded",
+    "over_limit"
+  ],
+  "reply_to_employee": "Hi Mei,\n\nThank you for your claim for the team dinner at Trattoria Sole. We recommend $300 of the $412.50 claimed. The $96.00 of wine and cocktails is not reimbursable, and the remaining $316.50 is above the meal limit of $75 per person for 4 people ($300). A finance reviewer will make the final decision on this amount.\n\nFinance Operations",
+  "escalate_to": "none",
+  "escalation_reason": "",
+  "employee": "Mei Tan",
+  "claimed": "USD 412.50",
+  "claimed_usd": 412.5,
+  "checks": [
+    {
+      "step": 1,
+      "check": "prohibited item (EX-205)",
+      "outcome": "passed",
+      "detail": "No prohibited item."
+    },
+    {
+      "step": 2,
+      "check": "duplicate (EX-205)",
+      "outcome": "passed",
+      "detail": "Compared with 1 earlier claim(s) by this employee."
+    },
+    {
+      "step": 3,
+      "check": "late filing (EX-204)",
+      "outcome": "passed",
+      "detail": "3 days between expense and submission."
+    },
+    {
+      "step": 4,
+      "check": "split purchase (EX-205)",
+      "outcome": "passed",
+      "detail": "No equipment in the claim."
+    },
+    {
+      "step": 5,
+      "check": "documentation and pre-approval",
+      "outcome": "passed",
+      "detail": "Receipt attached; required details present."
+    },
+    {
+      "step": 6,
+      "check": "reimbursable amount",
+      "outcome": "computed",
+      "detail": "Claimed $412.50 -> reimbursable $300: alcohol $96.00 removed; meal $316.50 capped at 4 x $75 = $300"
+    },
+    {
+      "step": 7,
+      "check": "monthly cap (EX-205)",
+      "outcome": "passed",
+      "detail": "$3100.00 + $300 = $3400.00 <= $4000.00."
+    },
+    {
+      "step": 8,
+      "check": "approve",
+      "outcome": "settles",
+      "detail": "Recommend $300."
+    }
+  ],
+  "line_items": [
+    {
+      "kind": "meal",
+      "amount": 412.5,
+      "currency": "USD",
+      "description": "team dinner",
+      "alcohol": "itemised",
+      "alcohol_amount": 96.0,
+      "attendees": 4,
+      "attendees_named": true,
+      "business_purpose_given": true,
+      "covered_by_per_diem": false,
+      "usd": 412.5
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "saved_at": "2026-12-08T03:33:21Z",
+  "revision": 1,
+  "status": "awaiting_reviewer"
+}

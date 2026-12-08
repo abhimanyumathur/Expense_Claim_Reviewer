@@ -1,0 +1,159 @@
+
+$ python app.py submit --employee Omar Haddad --expense-date 2026-11-20 --category travel --vendor Yellow Cab Chicago --amount 38.00 --currency USD --receipt missing --description Taxi from O'Hare to the customer site for the Acme install. Lost the paper receipt.
+Saved CLM-4001 -> C:\Users\Abhimanyu\Documents\AI Project\TCS_FDE_Training\07_Claude_Agent_SDK\expense_claim_reviewer\inbox\CLM-4001.json
+[process exited with code 0]
+
+$ ls inbox
+CLM-3001.json
+CLM-3002.json
+CLM-3003.json
+CLM-3004.json
+CLM-3005.json
+CLM-3006.json
+CLM-3007.json
+CLM-3008.json
+CLM-3009.json
+CLM-3010.json
+CLM-4001.json
+[process exited with code 0]
+
+# --- restart: a brand-new process lists the inbox; the claim is still on disk ---
+
+$ python app.py list
+id         employee         date              amount  decision         usd
+CLM-3001   Daniel Okafor    2026-02-26  USD   198.00  approve       198.00
+CLM-3002   Mei Tan          2026-02-27  USD   412.50  approve       300.00
+CLM-3003   Asha Verma       2026-02-17  GBP   795.00  escalate        0.00
+CLM-3004   Lucas Meyer      2026-02-20  USD   249.00  needs_info      0.00
+CLM-3005   Sara Lindqvist   2026-02-10  USD   140.00  escalate        0.00
+CLM-3006   Omar Haddad      2026-02-24  USD    42.00  needs_info      0.00
+CLM-3007   Ravi Iyer        2026-02-18  INR  1450.00  reject          0.00
+CLM-3008   Chloe Dubois     2026-02-28  EUR    59.00  reject          0.00
+CLM-3009   Daniel Okafor    2025-11-20  USD    96.00  escalate        0.00
+CLM-3010   Lucas Meyer      2026-02-19  USD   349.50  approve       300.00
+CLM-4001   Omar Haddad      2026-11-20  USD    38.00  (pending)       0.00
+[process exited with code 0]
+
+$ printf 'why was this not approved?\nexit\n' | python app.py review CLM-4001
+
+=== Reviewing CLM-4001 (model claude-sonnet-5-5) ===
+    -> [claims] read_claim({"claim_id": "CLM-4001"})
+    -> [policy] read_policy_article({"article_id": "EX-200"})
+    -> [policy] read_policy_article({"article_id": "EX-204"})
+    -> [policy] read_policy_article({"article_id": "EX-202"})
+    -> [policy] lookup_employee({"employee_name": "Omar Haddad"})
+    -> [policy] find_related_claims({"claim_id": "CLM-4001"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-4001", "line_items": [{"kind": "ground_transport", "amount": 38, "currency": "USD", "desc...)
+    -> [policy] save_decision({"claim_id": "CLM-4001", "decision": "needs_info", "approved_amount_usd": 0, "policy_refs": ["EX-204"], "fl...)
+
+  agent: **CLM-4001 (Omar Haddad): needs_info, $0 approved.**
+
+- **What settled it:** The $38.00 taxi needs a receipt because it is over the $25 threshold (EX-204). The claim says the receipt is missing, so the receipt check stopped it. The flag is `missing_receipt`.
+- **Other checks:** Nothing prohibited, no duplicate, filed 18 days after the expense (within the 60-day limit), and no split purchase.
+- **Reply drafted:** It asks Omar for a receipt or e-receipt showing the vendor, date and amount. It says a finance reviewer will make the final decision. It makes no payment promise.
+- **Double-check:** The claim's `submitted_at` is 2026-12-08, one day after today's date (2026-12-07). It doesn't change the outcome.
+  [8 tool calls, 9 turns, $0.0377, success, session 73252f48-f834-47a5-b819-4f562364cfa8]
+
+  ===== CLM-4001  (revision 1, awaiting_reviewer) =====
+  decision            : needs_info
+  approved_amount_usd : 0.00   (claimed USD 38.00)
+  policy_refs         : EX-204
+  flags               : missing_receipt
+  escalate_to         : none
+  settled by          : step 5: documentation (EX-204) - Receipt missing for item(s) of $25 or more: taxi O'Hare to customer site.
+  --- draft reply to employee ---
+  | Hi Omar,
+  | 
+  | Thanks for your claim for the $38.00 taxi from O'Hare to the customer site. We can't move it forward yet because a receipt is required for any item of $25 or more, and none is attached.
+  | 
+  | Please send the receipt for this taxi, showing the vendor, the date and the amount. An itemised e-receipt or a copy requested from Yellow Cab Chicago is fine. Once we have it, we'll review the claim again and a finance reviewer will make the final decision.
+  | 
+  | Finance Operations
+
+Follow-up questions about this claim (blank line or 'exit' to quit).
+you> you> why was this not approved?
+
+  agent: The claim wasn't approved because the $38.00 taxi fare has no receipt. EX-204 requires a receipt for any single item of $25 or more. The receipt must show the vendor, the date and the amount. When a required receipt is missing, the claim goes to `needs_info`, not to approval or rejection.
+
+Omar says he lost the paper receipt, but the policy has no exception for that. The amount, date and purpose look reasonable. The only thing missing is the document. Taxi fares are reimbursed at actual cost (EX-202), so he can fix this by sending an e-receipt or a copy from Yellow Cab Chicago.
+
+If the receipt arrives, tell me and I'll record it with `amend_claim`. I'll then re-evaluate the claim and update the saved decision. It would probably be approved at $38.00, because he's well under his monthly cap ($900 of $2,500 used). A finance reviewer can still decide differently outside this tool.
+  [$0.0432]
+you> [process exited with code 0]
+
+# --- the application is fully stopped here; every command below is a NEW process ---
+
+$ python app.py ask CLM-4001 Which claim are we talking about, and what exactly does the employee need to send?
+
+=== Resuming CLM-4001 (session 73252f48-f834-47a5-b819-4f562364cfa8) ===
+you> Which claim are we talking about, and what exactly does the employee need to send?
+
+  agent: **Claim:** CLM-4001, from Omar Haddad. It's a $38.00 USD taxi fare from O'Hare to the customer site for the Acme install. The expense date is 2026-11-20 and the vendor is Yellow Cab Chicago.
+
+**What he needs to send:** The receipt for that taxi ride. It must show three things:
+- the vendor (Yellow Cab Chicago)
+- the date of the ride
+- the amount
+
+An itemised e-receipt, or a copy requested from the vendor, is acceptable. His lost paper receipt can be replaced that way.
+
+Nothing else is needed. Once the receipt arrives, the claim can be reviewed again.
+  [$0.0479]
+[process exited with code 0]
+
+$ python app.py ask CLM-4001 Update: the employee has now emailed the Yellow Cab e-receipt showing vendor, date 2026-11-20 and $38.00. Please re-check the claim.
+
+=== Resuming CLM-4001 (session 73252f48-f834-47a5-b819-4f562364cfa8) ===
+you> Update: the employee has now emailed the Yellow Cab e-receipt showing vendor, date 2026-11-20 and $38.00. Please re-check the claim.
+    -> [claims] amend_claim({"claim_id": "CLM-4001", "receipt": "attached", "reason": "Reviewer confirms Yellow Cab e-receipt received ...)
+    -> [claims] read_claim({"claim_id": "CLM-4001"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-4001", "line_items": [{"kind": "ground_transport", "amount": 38, "currency": "USD", "desc...)
+       ! hook deny: Gather the facts through tools before evaluating. Still needed in this conversation: lookup_employee, search_policy or read_policy_article.
+       x refused: PreToolUse:mcp__policy__evaluate_claim hook error: Gather the facts through tools before evaluating. Still needed in this conversation: lookup_employee, search_policy or read_policy_article.
+    -> [policy] lookup_employee({"employee_name": "Omar Haddad"})
+    -> [policy] read_policy_article({"article_id": "EX-204"})
+    -> [policy] find_related_claims({"claim_id": "CLM-4001"})
+    -> [policy] evaluate_claim({"claim_id": "CLM-4001", "line_items": [{"kind": "ground_transport", "amount": 38, "currency": "USD", "desc...)
+    -> [policy] save_decision({"claim_id": "CLM-4001", "decision": "approve", "approved_amount_usd": 38, "policy_refs": ["EX-202"], "flag...)
+
+  agent: I've re-checked CLM-4001 with the receipt recorded, and the saved decision is now **approve at $38.00** (revision 2).
+
+- **What changed:** I recorded the e-receipt with `amend_claim`. The engine's documentation check now passes. The other checks still pass too, and the employee is well under the monthly cap ($938 of $2,500).
+- **Reply:** The updated draft tells Omar the $38.00 is recommended and that a finance reviewer makes the final decision. It makes no payment promise.
+- **Double-check:** The receipt is confirmed only by your word. I haven't seen the e-receipt itself, so please check that it matches the vendor, date and amount.
+  [$0.0817]
+  (the saved decision was updated)
+
+  ===== CLM-4001  (revision 2, awaiting_reviewer) =====
+  decision            : approve
+  approved_amount_usd : 38.00   (claimed USD 38.00)
+  policy_refs         : EX-202
+  flags               : -
+  escalate_to         : none
+  settled by          : step 8: approve - Recommend $38.00.
+  --- draft reply to employee ---
+  | Hi Omar,
+  | 
+  | Thank you for sending the Yellow Cab e-receipt. With it in place, your claim for the taxi from O'Hare to the customer site is within policy, and we recommend the full $38.00. A finance reviewer will make the final decision on the claim.
+  | 
+  | Finance Operations
+
+[process exited with code 0]
+
+$ python app.py show CLM-4001
+
+  ===== CLM-4001  (revision 2, awaiting_reviewer) =====
+  decision            : approve
+  approved_amount_usd : 38.00   (claimed USD 38.00)
+  policy_refs         : EX-202
+  flags               : -
+  escalate_to         : none
+  settled by          : step 8: approve - Recommend $38.00.
+  --- draft reply to employee ---
+  | Hi Omar,
+  | 
+  | Thank you for sending the Yellow Cab e-receipt. With it in place, your claim for the taxi from O'Hare to the customer site is within policy, and we recommend the full $38.00. A finance reviewer will make the final decision on the claim.
+  | 
+  | Finance Operations
+
+[process exited with code 0]

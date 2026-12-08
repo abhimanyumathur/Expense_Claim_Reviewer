@@ -1,0 +1,83 @@
+{
+  "claim_id": "CLM-3001",
+  "decision": "approve",
+  "approved_amount_usd": 198.0,
+  "policy_refs": [
+    "EX-201"
+  ],
+  "flags": [],
+  "reply_to_employee": "Hi Daniel,\n\nThanks for your claim for the client lunch at Bistro 44 on 26 February. The full $198.00 is within policy: three people, a stated business purpose, and no alcohol. I'm recommending $198.00, and a finance reviewer will make the final decision.\n\nFinance Operations",
+  "escalate_to": "none",
+  "escalation_reason": "",
+  "employee": "Daniel Okafor",
+  "claimed": "USD 198.00",
+  "claimed_usd": 198.0,
+  "checks": [
+    {
+      "step": 1,
+      "check": "prohibited item (EX-205)",
+      "outcome": "passed",
+      "detail": "No prohibited item."
+    },
+    {
+      "step": 2,
+      "check": "duplicate (EX-205)",
+      "outcome": "passed",
+      "detail": "Compared with 1 earlier claim(s) by this employee."
+    },
+    {
+      "step": 3,
+      "check": "late filing (EX-204)",
+      "outcome": "passed",
+      "detail": "4 days between expense and submission."
+    },
+    {
+      "step": 4,
+      "check": "split purchase (EX-205)",
+      "outcome": "passed",
+      "detail": "No equipment in the claim."
+    },
+    {
+      "step": 5,
+      "check": "documentation and pre-approval",
+      "outcome": "passed",
+      "detail": "Receipt attached; required details present."
+    },
+    {
+      "step": 6,
+      "check": "reimbursable amount",
+      "outcome": "computed",
+      "detail": "Claimed $198.00 -> reimbursable $198.00."
+    },
+    {
+      "step": 7,
+      "check": "monthly cap (EX-205)",
+      "outcome": "passed",
+      "detail": "$400.00 + $198.00 = $598.00 <= $1500.00."
+    },
+    {
+      "step": 8,
+      "check": "approve",
+      "outcome": "settles",
+      "detail": "Recommend $198.00."
+    }
+  ],
+  "line_items": [
+    {
+      "kind": "meal",
+      "amount": 198.0,
+      "currency": "USD",
+      "description": "client lunch",
+      "attendees": 3,
+      "attendees_named": true,
+      "business_purpose_given": true,
+      "alcohol": "none",
+      "covered_by_per_diem": false,
+      "usd": 198.0
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "saved_at": "2026-12-08T03:33:05Z",
+  "revision": 1,
+  "status": "awaiting_reviewer"
+}
